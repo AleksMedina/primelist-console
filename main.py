@@ -10,24 +10,29 @@ class ErrorCode(IntEnum):
     INVALID_VALUE = 3
 
 
-if len(sys.argv) < 3:
-    print("Отсутствуют параметры", file=sys.stderr)
+try:
+    if len(sys.argv) < 3:
+        raise IndexError("Параметры отсутсвуют")
+    try:
+        a = int(sys.argv[1])
+    except ValueError:
+        raise TypeError("A должно быть целым числом")
+    try:
+        b = int(sys.argv[2])
+    except ValueError:
+        raise TypeError("B должно быть целым числом")
+    if a <= 0 or b <= 0:
+        raise ValueError("A и B должны быть положительными")
+    if a > b:
+        raise ValueError("B должно быть не меньше A")
+    for n in primelist.prime_list(a, b):
+        print(n)
+except IndexError as e:
+    print(e, file=sys.stderr)
     sys.exit(ErrorCode.NOT_ENOUGH_ARGUMENTS)
-try:
-    a = int(sys.argv[1])
-except ValueError:
-    print("A должно быть целым числом", file=sys.stderr)
+except TypeError as e:
+    print(e, file=sys.stderr)
     sys.exit(ErrorCode.INVALID_TYPE)
-try:
-    b = int(sys.argv[2])
-except ValueError:
-    print("B должно быть целым числом", file=sys.stderr)
-    sys.exit(ErrorCode.INVALID_TYPE)
-if a <= 0 or b <= 0:
-    print("A и B должно быть положительным", file=sys.stderr)
+except ValueError as e:
+    print(e, file=sys.stderr)
     sys.exit(ErrorCode.INVALID_VALUE)
-if a > b:
-    print("B должно быть не менее A", file=sys.stderr)
-    sys.exit(ErrorCode.INVALID_VALUE)
-for n in primelist.prime_list(a, b):
-    print(n)
